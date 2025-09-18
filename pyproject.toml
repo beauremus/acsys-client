@@ -1,0 +1,20 @@
+[build-system]
+requires = ["maturin>=1.5,<2.0"]
+build-backend = "maturin"
+
+[project]
+name = "acsys"
+version = "0.1.0"
+description = "A Python library and CLI with Rust"
+requires-python = ">=3.8"
+classifiers = [
+    "Programming Language :: Rust",
+    "Programming Language :: Python :: 3",
+]
+
+[project.scripts]
+acsys = "acsys.main:cli"
+
+[tool.maturin]
+manifest-path = "Cargo.toml"
+module-name = "_acsys_rust"
