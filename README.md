@@ -4,10 +4,11 @@ A modern command-line and Python library for the Fermilab accelerator control sy
 
 ## Key Features
 
-- **Context-Aware Output**: The CLI automatically detects if output is being piped to another program and switches to a machine-readable format (JSON). When used in a terminal, it provides a beautiful, color-coded, human-readable table.
-- **Dual-Purpose Library**: The core is a high-performance, asynchronous Rust engine, but it provides multiple Python interfaces (synchronous, asynchronous, and thread-safe) to accommodate a wide range of use cases.
-- **Robust Data Model**: The library uses the full Data Request Format (DRF) as a unique identifier for each data stream, preventing common programming errors and ensuring data integrity.
-- **Powerful Piping**: The CLI is designed to be a building block in larger command-line pipelines, supporting both data input and output via `stdin` and `stdout`.
+- **Context-Aware Output**: The CLI automatically detects if output is being piped and switches to a machine-readable format (JSON). When used in a terminal, it provides a beautiful, human-readable table. Support for other formats like CSV is planned.
+- **Powerful Shell Integration**: Designed to be a building block in larger command-line pipelines, supporting both data input and output via `stdin` and `stdout` in a POSIX-compliant way.
+- **High-Performance Core**: The core is a high-performance, asynchronous Rust engine, exposed to Python.
+- **Ergonomic Library Interfaces**: Provides a simple synchronous interface (`get`) for easy scripting, and a high-performance asynchronous interface (`aget`) for advanced use cases.
+- **Robust Data Model**: The library uses the full Data Request Format (DRF) as a unique identifier for each data stream, preventing common programming errors.
 
 ## Installation
 
@@ -19,67 +20,69 @@ source .venv/bin/activate
 pip install -e .
 ```
 
-## Usage
+## Shell Usage
+
+A beautiful and POSIX compliant command line interface for data acquisition.
 
 ### Getting a Single Data Point
-To get a single data point for a device, simply pass the DRF string as an argument. The output is a clean, readable table.
+
+To get a single data point for a device, simply pass the DRF string as an argument.
 
 ```bash
-acsys get M:OUTTMP@p,1000u
+acsys get M:OUTTMP@p,1000
 ```
 
 ### Using in a Pipeline
+
 When you pipe the output to another program, `acsys` automatically switches to JSON. You can easily process this data with tools like `jq`.
 
 ```bash
-acsys get G:SCTIME@p,1000u M:OUTTMP@p,1000u | jq '.[0].value'
+acsys get G:SCTIME@p,1000 M:OUTTMP@p,1000 | jq '.[0].value'
 ```
+
 This command will output the value of the `G:SCTIME` device.
-
-### Setting Multiple Devices from a File
-You can set many device values at once from a CSV or JSON file.
-
-`devices.csv`:
-```
-device,value
-D:SCTIME,1673859600.0
-M:OUTTMP,1.23
-```
-
-```bash
-acsys set devices.csv --format csv
-```
 
 ## Library Examples
 
-### Synchronous (Procedural) Interface
-For quick scripting and simple tasks, you can use the synchronous interface, which hides all the complexity of the asynchronous backend.
+The library is designed to be intuitive for simple tasks while exposing the full power of the underlying asynchronous engine for advanced applications.
+
+### Synchronous Interface
+
+For quick scripting and simple tasks, use the synchronous `get` function. It hides all the complexity of the asynchronous backend.
 
 ```python
 import acsys
 
-data_points = acsys.get_sync(["G:SCTIME@p,1000u"])
+data_points = acsys.get(["G:SCTIME@p,1000"])
 for dp in data_points:
-    print(f"Device: {dp['device_name']}, Value: {dp['value']}")
+    print(f"Device: {dp.drf}, Value: {dp.value}")
 ```
 
-### Thread-Safe Interface
-For multi-threaded applications like GUIs, you can use a queue to safely consume data from a background stream.
+### Asynchronous Interface
+
+For high-performance applications, you can use the `aget` function with Python's `asyncio`.
 
 ```python
-from queue import Queue
+import asyncio
 import acsys
 
-data_queue = Queue()
-acsys.start_stream_threaded(["M:OUTTMP@p,1000u"], data_queue)
+async def main():
+    data_points = await acsys.aget(["G:SCTIME@p,1000"])
+    for dp in data_points:
+        print(f"Device: {dp.drf}, Value: {dp.value}")
 
-while True:
-    try:
-        data = data_queue.get(timeout=1.0)
-        print(f"Received from queue: {data['drf']}")
-    except Queue.Empty:
-        print("Waiting for data...")
+if __name__ == "__main__":
+    asyncio.run(main())
 ```
+
+## Roadmap
+
+This project is under active development. Here are some of the features we plan to add:
+
+- **`acsys set` Command**: A command to set device values, with support for reading from files (CSV, JSON) and `stdin`.
+- **Glob-like DRF Syntax**: Support for using glob patterns to specify multiple devices succinctly (e.g., `M:OUTTMP@p,*`).
+- **Thread-Safe Streaming**: A thread-safe interface for use in multi-threaded applications like GUIs, likely involving a queue-based mechanism.
+- **Interactive TUI**: A full-featured interactive terminal user interface for exploring the control system.
 
 ## Design Philosophy
 
