@@ -1,0 +1,27 @@
+[package]
+name = "acsys"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "acsys"
+crate-type = ["cdylib"]
+path = "src/lib.rs"
+
+[build-dependencies]
+pyo3-build-config = "0.26.0"
+
+[dependencies]
+futures = "0.3"
+pyo3 = { version = "0.26.0", features = ["extension-module"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+reqwest = { version = "0.12", features = ["json", "blocking", "socks"] }
+tokio = { version = "1.38", features = ["full"] }
+url = "2.5"
+anyhow = "1.0"
+once_cell = "1.21.3"
+webbrowser = "1.0"
+tiny_http = "0.12"
+chrono = { version = "0.4", features = ["serde"] }
+dirs = "5.0"
