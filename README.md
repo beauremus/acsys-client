@@ -20,6 +20,16 @@ source .venv/bin/activate
 pip install -e .
 ```
 
+## Package and Distribution
+
+To simplify installation for users, this project is designed to be distributed as pre-compiled binary wheels. This means that users can install `acsys` from our package repository without needing to have a Rust compiler on their system.
+
+```bash
+pip install acsys
+```
+
+Building and publishing these wheels can be done using `maturin`.
+
 ## Shell Usage
 
 A beautiful and POSIX compliant command line interface for data acquisition.
@@ -89,3 +99,4 @@ This project is under active development. Here are some of the features we plan 
 This project's design is based on the principle of providing the right interface for the right job. The core engine is a high-performance asynchronous Rust application, optimized for high data rates. The Python library provides a robust abstraction layer, offering synchronous and thread-safe interfaces that are easier for users to write code with, without sacrificing performance.
 
 The library uses the full DRF string as the unique identifier for each data stream. This prevents issues where a user might request the same device from different data sources (e.g., live vs. historical) and accidentally overwrite their data.
+
